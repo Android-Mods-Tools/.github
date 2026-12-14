@@ -30,6 +30,7 @@
 | アプリ | できること |
 | --- | --- |
 | [Package Installer Compatibility](https://github.com/Android-Mods-Tools/package-installer-compat) | 純正インストーラーでの古い target SDK・ダウングレード・署名変更等の互換性制御 |
+| [App Isolation Tools](https://github.com/Android-Mods-Tools/AppIsolationTools) | Zygisk Next / OnyxZygisk 環境でのアプリ単位 StrictClean マウント分離（エンジンソース：[app-isolation-engine](https://github.com/Android-Mods-Tools/app-isolation-engine)） |
 | [Legacy Game Tools](https://github.com/Android-Mods-Tools/legacy-game-tools) | 対応する古い体験版ゲームの起動互換性を改善 |
 | [Rain Compatibility Tools](https://github.com/Android-Mods-Tools/rain-compatibility-tools) | Rain の起動失敗診断・リソース補修と待機時メモリ整理 |
 

@@ -30,6 +30,7 @@ To install an app individually, check its README for requirements and setup inst
 | App | What it does |
 | --- | --- |
 | [Package Installer Compatibility](https://github.com/Android-Mods-Tools/package-installer-compat) | Compatibility controls for older target SDKs, downgrades, and signature changes in the stock installer |
+| [App Isolation Tools](https://github.com/Android-Mods-Tools/AppIsolationTools) | Per-app StrictClean mount namespace isolation for Zygisk Next and OnyxZygisk (engine source: [app-isolation-engine](https://github.com/Android-Mods-Tools/app-isolation-engine)) |
 | [Legacy Game Tools](https://github.com/Android-Mods-Tools/legacy-game-tools) | Improve startup compatibility for supported old game trials |
 | [Rain Compatibility Tools](https://github.com/Android-Mods-Tools/rain-compatibility-tools) | Diagnose Rain startup failures, recover missing resources, and trim background graphics/heap memory |
 
