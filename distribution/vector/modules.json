@@ -1,0 +1,47 @@
+[
+  {
+    "package": "net.ryuya_dev.darkapps",
+    "source": "Android-Mods-Tools/DarkAppTools",
+    "title": "Dark App Tools",
+    "certificates": [
+      "c2020a1338f2504d893b368edfb77b0ab76cedeb8016df42876439a1cc92acd6"
+    ],
+    "previousPackage": "dev.ryuya.darkapps"
+  },
+  {
+    "package": "net.ryuya_dev.legacygametools",
+    "source": "Android-Mods-Tools/legacy-game-tools",
+    "title": "Legacy Game Tools",
+    "certificates": [
+      "f3a3227d5836f3906b033b82e894b493f82b779fda1d3972b30ebfd7e2cff3f0"
+    ],
+    "previousPackage": "dev.ryuya.legacygametools"
+  },
+  {
+    "package": "net.ryuya_dev.packageinstallercompat",
+    "source": "Android-Mods-Tools/package-installer-compat",
+    "title": "Package Installer Compatibility",
+    "certificates": [
+      "2e055d8ff93ef42bb8719e230044aa97aaa1c0cd28214ed148f4d48b142962ed"
+    ],
+    "previousPackage": "dev.ryuya.packageinstallercompat"
+  },
+  {
+    "package": "net.ryuya_dev.profiletools",
+    "source": "Android-Mods-Tools/ProfileTools",
+    "title": "Profile Tools",
+    "certificates": [
+      "b7677fe96887f0e63033f85a310a2000da3c92103cab14c8f8c95f19d3358d5c"
+    ],
+    "previousPackage": "dev.ryuya.profiletools"
+  },
+  {
+    "package": "net.ryuya_dev.speakersoundtools",
+    "source": "Android-Mods-Tools/SpeakerSoundTools",
+    "title": "Speaker Sound Tools",
+    "certificates": [
+      "9b6df41776b814bfc9cfac7d0fbc35b485ddadfe52580856afec7ba3e94778ee"
+    ],
+    "previousPackage": "dev.ryuya.speakersoundtools"
+  }
+]

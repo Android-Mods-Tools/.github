@@ -1,0 +1,112 @@
+name: Vector 同期漏れの検査と修復
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      module:
+        description: パッケージ名（空欄なら全件）
+        type: string
+        required: false
+      dry_run:
+        description: 同期漏れの検査のみ
+        type: boolean
+        default: false
+
+concurrency:
+  group: vector-sync-reconcile
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      MODULE: ${{ inputs.module }}
+    steps:
+      - name: 共通の同期スクリプトを取得
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: distribution/vector
+      - name: Android Build Tools を準備
+        run: |
+          tools="$ANDROID_HOME/build-tools/36.1.0"
+          if [[ ! -x "$tools/apksigner" || ! -x "$tools/aapt2" ]]; then
+            sdkmanager 'build-tools;36.1.0'
+          fi
+      - name: 公開済み APK の同期漏れを検査
+        id: inspect
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          target=(--all)
+          if [[ -n "$MODULE" ]]; then target=(--module="$MODULE"); fi
+          result=0
+          python3 distribution/vector/sync.py "${target[@]}" --check-drift --summary-out "$GITHUB_STEP_SUMMARY" || result=$?
+          if [[ "$result" == 2 ]]; then
+            echo '::warning::Vector に未同期のリリースがあります。'
+            echo 'drift=true' >> "$GITHUB_OUTPUT"
+          else
+            exit "$result"
+          fi
+      - name: 配布先の書き込み権限を確認
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ secrets.VECTOR_SYNC_TOKEN }}
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo '::error::VECTOR_SYNC_TOKEN が未設定です。組織シークレットの公開先を確認してください。'
+            exit 1
+          fi
+          target=(--all)
+          if [[ -n "$MODULE" ]]; then target=(--module="$MODULE"); fi
+          python3 distribution/vector/sync.py "${target[@]}" --check-auth --summary-out "$GITHUB_STEP_SUMMARY"
+      - name: 未同期のリリースを修復
+        if: ${{ !inputs.dry_run && steps.inspect.outputs.drift == 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.VECTOR_SYNC_TOKEN }}
+        run: |
+          target=(--all)
+          if [[ -n "$MODULE" ]]; then target=(--module="$MODULE"); fi
+          python3 distribution/vector/sync.py "${target[@]}" --publish --summary-out "$GITHUB_STEP_SUMMARY"
+      - name: 修復後の未同期がゼロであることを確認
+        if: ${{ !inputs.dry_run && steps.inspect.outputs.drift == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          target=(--all)
+          if [[ -n "$MODULE" ]]; then target=(--module="$MODULE"); fi
+          python3 distribution/vector/sync.py "${target[@]}" --check-drift --summary-out "$GITHUB_STEP_SUMMARY"
+      - name: 障害を通知または復旧を報告
+        if: ${{ !cancelled() && !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RESULT: ${{ job.status }}
+        run: |
+          run_url="$GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID"
+          label=vector-sync-alert
+          if [[ "$RESULT" == success ]]; then
+            message="同期が復旧しました。 [実行結果]($run_url)"
+          else
+            message="Vector 同期に失敗しました。 [実行結果]($run_url) で失敗箇所を確認してください。VECTOR_SYNC_TOKEN の登録先・期限・配布先の Contents 書き込み権限、APK の署名と既存アセットを確認して再実行してください。"
+            printf '### 同期失敗\n\n%s\n' "$message" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          issues=$(gh api --paginate "repos/$GH_REPO/issues?state=open&labels=$label&per_page=100" \
+            --jq '.[] | select(.pull_request == null) | .number')
+          if [[ "$RESULT" == success ]]; then
+            for number in $issues; do
+              gh issue close "$number" --comment "$message"
+            done
+          elif [[ -n "$issues" ]]; then
+            gh issue comment "${issues%%$'\n'*}" --body "$message"
+          else
+            gh label create "$label" --color B60205 --description 'Vector 同期の障害' --force
+            gh issue create --title 'Vector 同期に失敗しました' --label "$label" --body "$message"
+          fi

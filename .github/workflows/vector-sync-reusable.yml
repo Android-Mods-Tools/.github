@@ -1,0 +1,94 @@
+name: Vector へ同期
+
+on:
+  workflow_call:
+    inputs:
+      package:
+        description: Vector module package ID
+        required: true
+        type: string
+      dry_run:
+        description: Verify only without publishing to Xposed-Modules-Repo
+        required: false
+        default: false
+        type: boolean
+    secrets:
+      VECTOR_SYNC_TOKEN:
+        description: Token with contents:write on Xposed-Modules-Repo/<package>
+        required: false
+
+concurrency:
+  group: vector-sync-${{ inputs.package }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      MODULE: ${{ inputs.package }}
+    steps:
+      - name: 共通の同期スクリプトを取得
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: distribution/vector
+          repository: Android-Mods-Tools/.github
+          ref: main
+      - name: 配布先の書き込み権限を確認
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ secrets.VECTOR_SYNC_TOKEN }}
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo '::error::VECTOR_SYNC_TOKEN が未設定です。組織シークレットの公開先を確認してください。'
+            exit 1
+          fi
+          python3 distribution/vector/sync.py --module="$MODULE" --check-auth --summary-out "$GITHUB_STEP_SUMMARY"
+      - name: Android Build Tools を準備
+        run: |
+          tools="$ANDROID_HOME/build-tools/36.1.0"
+          if [[ ! -x "$tools/apksigner" || ! -x "$tools/aapt2" ]]; then
+            sdkmanager 'build-tools;36.1.0'
+          fi
+      - name: 公開せずに検証
+        if: inputs.dry_run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 distribution/vector/sync.py --module="$MODULE" --summary-out "$GITHUB_STEP_SUMMARY"
+      - name: 検証して公開
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ secrets.VECTOR_SYNC_TOKEN }}
+        run: python3 distribution/vector/sync.py --module="$MODULE" --publish --summary-out "$GITHUB_STEP_SUMMARY"
+      - name: 障害を通知または復旧を報告
+        if: ${{ !cancelled() && !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RESULT: ${{ job.status }}
+        run: |
+          run_url="$GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID"
+          label=vector-sync-alert
+          if [[ "$RESULT" == success ]]; then
+            message="同期が復旧しました。 [実行結果]($run_url)"
+          else
+            message="Vector 同期に失敗しました。 [実行結果]($run_url) で失敗箇所を確認してください。VECTOR_SYNC_TOKEN の登録先・期限・配布先の Contents 書き込み権限、APK の署名と既存アセットを確認して再実行してください。"
+            printf '### 同期失敗\n\n%s\n' "$message" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          issues=$(gh api --paginate "repos/$GH_REPO/issues?state=open&labels=$label&per_page=100" \
+            --jq '.[] | select(.pull_request == null) | .number')
+          if [[ "$RESULT" == success ]]; then
+            for number in $issues; do
+              gh issue close "$number" --comment "$message"
+            done
+          elif [[ -n "$issues" ]]; then
+            gh issue comment "${issues%%$'\n'*}" --body "$message"
+          else
+            gh label create "$label" --color B60205 --description 'Vector 同期の障害' --force
+            gh issue create --title 'Vector 同期に失敗しました' --label "$label" --body "$message"
+          fi
