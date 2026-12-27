@@ -98,6 +98,31 @@ class NetworkTests(unittest.TestCase):
             run.return_value = subprocess.CompletedProcess([], 0, b'{"permissions":{"push":true}}')
             sync.check_auth(REPO)
 
+    @patch("sync.subprocess.run")
+    def test_auth_probes_real_write_access(self, run):
+        """push=true でもトークンが書き込めなければ、公開前に検出する（偽陽性の回帰）。"""
+        secret = "private-test-value"
+        read = subprocess.CompletedProcess([], 0, b'{"permissions":{"push":true}}')
+        for status in (403, 404):
+            denied = subprocess.CompletedProcess([], 1, b"", f"{secret} (HTTP {status})".encode())
+            run.side_effect = [read, denied]
+            with self.subTest(status=status), patch.dict(os.environ, GH_TOKEN=secret):
+                with self.assertRaisesRegex(sync.SyncError, f"HTTP {status}.*書き込めません.*public_repo") as raised:
+                    sync.check_auth(REPO)
+                self.assertNotIn(secret, str(raised.exception))
+        # プローブは副作用のない generate-notes で、リリースやタグを作らない。
+        endpoint = run.call_args_list[-1].args[0]
+        self.assertIn(f"repos/{REPO}/releases/generate-notes", endpoint)
+        # 利用制限は権限不足と区別して、再実行を促す。
+        limited = subprocess.CompletedProcess([], 1, b"", b"API rate limit exceeded (HTTP 403)")
+        run.side_effect = [read, *[limited] * 4]
+        with patch.dict(os.environ, GH_TOKEN=secret), patch("sync.time.sleep"):
+            with self.assertRaisesRegex(sync.SyncError, "利用制限"):
+                sync.check_auth(REPO)
+        run.side_effect = [read, subprocess.CompletedProcess([], 0, b'{"name":"n","body":"b"}')]
+        with patch.dict(os.environ, GH_TOKEN=secret):
+            sync.check_auth(REPO)
+
 
 class ApkTests(unittest.TestCase):
     def setUp(self):

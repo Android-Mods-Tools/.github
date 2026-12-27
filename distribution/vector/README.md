@@ -19,8 +19,9 @@
 ## 初回設定とトークン更新
 
 1. 配布先に書き込めるアカウントで [GitHub のトークン設定](https://github.com/settings/tokens) を開き、期限を設定して発行します。
-   - Fine-grained PAT は所有者を `Xposed-Modules-Repo` にし、上記の配布先 5 件だけを選択します。権限は **Contents → Read and write** と自動付与の Metadata 読み取りだけです。組織の承認が必要なら承認後に使います。
-   - 外部コラボレーターなど所有者を選べない場合は、組織が許可していれば Classic PAT の **public_repo** を使います。対象を 5 件に限定できない点に注意してください。必要な場合は SSO を承認します。
+   - 配布先の外部コラボレーターは Fine-grained PAT の所有者に `Xposed-Modules-Repo` を選べないため、**Classic PAT の `public_repo`** を使います（OneUI-Mods の中央同期と同じ方式で、実際に公開できることを確認済みです）。対象を 5 件に限定できない点に注意してください。必要な場合は SSO を承認します。
+   - 組織のメンバーなどで所有者に `Xposed-Modules-Repo` を選べる場合だけ Fine-grained PAT も使えます。配布先 5 件だけを選択し、権限は **Contents → Read and write** と自動付与の Metadata 読み取りだけにします。組織の承認が必要なら承認後に使います。
+   - リポジトリの `permissions.push` はトークンではなくユーザー本人の権限なので、PAT が書き込めなくても `true` になります。`--check-auth` は副作用のない `releases/generate-notes` で実際の書き込み権限を確かめ、公開前の「配布先の書き込み権限を確認」で失敗として検出します。
 2. [Android-Mods-Tools の組織設定](https://github.com/organizations/Android-Mods-Tools/settings/secrets/actions) で **New organization secret** を選び、名前を `VECTOR_SYNC_TOKEN` にします。**Selected repositories** で `.github` と表の配布元 5 件にだけ共有してください。各リポジトリで Issues を有効にします。
 3. 期限前に新しい PAT を発行し、同じ組織シークレットの値を更新します。同名のリポジトリシークレットがある場合はそちらが優先されます。新たに全件の通常実行を開始して権限と同期結果を確認し、旧 PAT を失効させます。検証のみの実行では PAT を使用しません。
 

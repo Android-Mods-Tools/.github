@@ -91,6 +91,19 @@ def check_auth(repo):
         raise SyncError("GH_TOKEN が未設定です。VECTOR_SYNC_TOKEN を登録して渡してください")
     if github(f"repos/{repo}").get("permissions", {}).get("push") is not True:
         raise SyncError("push 権限がありません。配布先への書き込み権限を付与してください")
+    # permissions.push はトークンではなくユーザー本人の権限なので、これだけでは書き込めるか分からない。
+    # Fine-grained PAT の対象外や classic PAT の public_repo 欠落でも true になり、公開時に初めて 403 になる。
+    # リリース作成と同じ Contents の書き込み権限を要求し、副作用のない API で実際に確かめる。
+    try:
+        github(f"repos/{repo}/releases/generate-notes", "POST", tag_name="vector-sync-probe")
+    except ApiError as error:
+        if error.status in (403, 404) and not error.limited:
+            raise SyncError(
+                f"HTTP {error.status} トークンは配布先を読めますが書き込めません。"
+                "Classic PAT の public_repo で発行し直して VECTOR_SYNC_TOKEN を更新してください"
+                "（外部コラボレーターは Fine-grained PAT の所有者に Xposed-Modules-Repo を選べません）"
+            ) from None
+        raise
 
 
 def releases(repo):
