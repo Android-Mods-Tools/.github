@@ -1,6 +1,6 @@
 # Android Mods Tools
 
-[日本語](https://github.com/Android-Mods-Tools/.github/blob/main/profile/README.md) · English
+[日本語](https://github.com/Android-Mods-Tools/.github/blob/main/profile/README.md) · English · [한국어](https://github.com/Android-Mods-Tools/.github/blob/main/profile/README.ko.md) · [简体中文](https://github.com/Android-Mods-Tools/.github/blob/main/profile/README.zh-CN.md) · [繁體中文](https://github.com/Android-Mods-Tools/.github/blob/main/profile/README.zh-TW.md) · [Русский](https://github.com/Android-Mods-Tools/.github/blob/main/profile/README.ru.md) · [Português (Brasil)](https://github.com/Android-Mods-Tools/.github/blob/main/profile/README.pt-BR.md) · [Bahasa Indonesia](https://github.com/Android-Mods-Tools/.github/blob/main/profile/README.id.md) · [Türkçe](https://github.com/Android-Mods-Tools/.github/blob/main/profile/README.tr.md) · [Español](https://github.com/Android-Mods-Tools/.github/blob/main/profile/README.es.md)
 
 Unofficial Android tools and modules not tied to a single OEM skin. Choose the apps you need for appearance, developer connectivity, installer compatibility, game and app compatibility, profile management, and audio controls.
 
@@ -40,6 +40,12 @@ To install an app individually, check its README for requirements and setup inst
 | --- | --- |
 | [Speaker Sound Tools](https://github.com/Android-Mods-Tools/SpeakerSoundTools) | Speaker-only Dolby controls and custom profile retention for arrows phones |
 
+## Supported languages
+
+All 9 apps (`Android Mods Manager` + the 8 tools above) support all 10 languages and integrate with Android 13+ per-app language settings (`android:localeConfig`). `Tail ADB` also includes an in-app language picker.
+
+日本語 · English · 한국어 · 简体中文 · 繁體中文 · Русский · Português (Brasil) · Bahasa Indonesia · Türkçe · Español
+
 ## Related project: OneUI Mods
 
 Customization apps and modules focused on Samsung Galaxy / One UI are published under [OneUI Mods](https://github.com/OneUI-Mods) and can be managed together through [OneUI Mods Manager](https://github.com/OneUI-Mods/OneUIModsManager).
@@ -49,7 +55,13 @@ Customization apps and modules focused on Samsung Galaxy / One UI are published 
 - **GitHub Releases:** each app publishes its release notes and signed release APKs.
 - **Android Mods Manager:** fetches the [public catalog](https://github.com/Android-Mods-Tools/AndroidModsManager/blob/main/catalog/apps.json) and checks each repository's releases directly.
 
-Supported Android versions vary by app (Android 15+ or Android 16+). Check each app's README for supported target apps and setup requirements such as root, Vector, Shizuku, or Dhizuku.
+Supported Android versions vary by app:
+
+- **Android 11 (API 30) and later:** `Tail ADB` (supports up to Android 18+)
+- **Android 15 (API 35) and later:** `Android Mods Manager`, `Dark App Tools`, `Package Installer Compatibility`, `App Isolation Tools`, `Profile Tools`
+- **Android 16 (API 36) and later:** `Legacy Game Tools`, `Rain Compatibility Tools`, `Speaker Sound Tools`
+
+Check each app's README for supported target apps and setup requirements such as root, Vector, Shizuku, or Dhizuku.
 
 ## Issues and development
 

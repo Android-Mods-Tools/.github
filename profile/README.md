@@ -1,6 +1,6 @@
 # Android Mods Tools
 
-日本語 · [English](https://github.com/Android-Mods-Tools/.github/blob/main/profile/README.en.md)
+日本語 · [English](https://github.com/Android-Mods-Tools/.github/blob/main/profile/README.en.md) · [한국어](https://github.com/Android-Mods-Tools/.github/blob/main/profile/README.ko.md) · [简体中文](https://github.com/Android-Mods-Tools/.github/blob/main/profile/README.zh-CN.md) · [繁體中文](https://github.com/Android-Mods-Tools/.github/blob/main/profile/README.zh-TW.md) · [Русский](https://github.com/Android-Mods-Tools/.github/blob/main/profile/README.ru.md) · [Português (Brasil)](https://github.com/Android-Mods-Tools/.github/blob/main/profile/README.pt-BR.md) · [Bahasa Indonesia](https://github.com/Android-Mods-Tools/.github/blob/main/profile/README.id.md) · [Türkçe](https://github.com/Android-Mods-Tools/.github/blob/main/profile/README.tr.md) · [Español](https://github.com/Android-Mods-Tools/.github/blob/main/profile/README.es.md)
 
 特定のメーカーや UI に限定されない、Android 向けの非公式ツール・モジュールを公開しています。表示カスタマイズ、開発・接続支援、インストール互換性、ゲーム・アプリの互換性改善、プロファイル管理、オーディオ調整など、目的に合わせて選べます。
 
@@ -40,6 +40,12 @@
 | --- | --- |
 | [Speaker Sound Tools](https://github.com/Android-Mods-Tools/SpeakerSoundTools) | arrows 端末向けのスピーカー専用 Dolby 制御とカスタムプロファイル保持 |
 
+## 対応言語
+
+全 9 アプリ（`Android Mods Manager` + 上記 8 ツール）が全 10 言語に対応しています。Android 13 以降の OS「アプリの言語」設定（`android:localeConfig`）でアプリごとに言語を切り替えられます（`Tail ADB` はアプリ内の言語ピッカーにも対応しています）。
+
+日本語 · English · 한국어 · 简体中文 · 繁體中文 · Русский · Português (Brasil) · Bahasa Indonesia · Türkçe · Español
+
 ## 姉妹プロジェクト（OneUI Mods）
 
 Samsung Galaxy / One UI 向けのカスタマイズアプリ・モジュールは [OneUI Mods](https://github.com/OneUI-Mods) で公開しています。[OneUI Mods Manager](https://github.com/OneUI-Mods/OneUIModsManager) からまとめて管理できます。
@@ -49,7 +55,13 @@ Samsung Galaxy / One UI 向けのカスタマイズアプリ・モジュール�
 - **GitHub Releases**：各アプリの変更内容と署名済み release APK を公開しています。
 - **Android Mods Manager**：[公開カタログ](https://github.com/Android-Mods-Tools/AndroidModsManager/blob/main/catalog/apps.json)から一覧を取得し、各リポジトリのリリースを直接確認します。
 
-対応 Android バージョンはアプリごとに異なります（Android 15 以降または Android 16 以降）。対応アプリや root・Vector・Shizuku・Dhizuku などの導入条件は、各アプリの README を確認してください。
+対応 Android バージョンはアプリごとに異なります：
+
+- **Android 11（API 30）以降**：`Tail ADB`（Android 18+ まで対応）
+- **Android 15（API 35）以降**：`Android Mods Manager`、`Dark App Tools`、`Package Installer Compatibility`、`App Isolation Tools`、`Profile Tools`
+- **Android 16（API 36）以降**：`Legacy Game Tools`、`Rain Compatibility Tools`、`Speaker Sound Tools`
+
+対応アプリや root・Vector・Shizuku・Dhizuku などの導入条件は、各アプリの README を確認してください。
 
 ## 不具合報告・開発
 
